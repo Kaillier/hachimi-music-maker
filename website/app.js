@@ -386,7 +386,7 @@ function draw(songTime = null) {
   const p = phrase();
   const toX = t => t / state.project.duration * width;
   if (p) {
-    ctx.fillStyle = '#dbece2';
+    ctx.fillStyle = '#e5dacd';
     ctx.fillRect(toX(p.start), 0, toX(p.end - p.start), height);
   }
   const wave = state.project.waveform;
@@ -395,11 +395,11 @@ function draw(songTime = null) {
     const peak = wave[Math.min(wave.length - 1, Math.floor(i / bars * wave.length))];
     const size = Math.max(2, peak * height * .85);
     const time = i / bars * state.project.duration;
-    ctx.fillStyle = p && time >= p.start && time <= p.end ? '#287656' : '#a8b5ae';
+    ctx.fillStyle = p && time >= p.start && time <= p.end ? '#a3492c' : '#8c8e84';
     ctx.fillRect(i / bars * width, (height - size) / 2, ratio, size);
   }
   if (songTime !== null) {
-    ctx.fillStyle = '#b35452'; ctx.fillRect(toX(songTime), 0, 2 * ratio, height);
+    ctx.fillStyle = '#322922'; ctx.fillRect(toX(songTime), 0, 2 * ratio, height);
   }
 }
 function animate() {

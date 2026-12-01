@@ -47,6 +47,7 @@ function confirmDeletion(job) {
 
 function renderHistory(jobs) {
   const list = $('project-task-list');
+  $('history-count').textContent = jobs.length + ' 条记录';
   const ids = new Set(jobs.map(job => job.id));
   for (const [id, row] of rows) if (!ids.has(id)) { row.remove(); rows.delete(id); }
   let newRows = false;
@@ -57,6 +58,7 @@ function renderHistory(jobs) {
       row.innerHTML = '<div class="project-task-heading"><strong></strong><span></span></div>' +
         '<p class="project-task-detail"></p><div class="project-task-links"><time></time><a class="project-log" target="_blank" rel="noopener">任务日志</a><a class="project-open" hidden>打开编排</a>' +
         '<button type="button" class="icon subtle project-delete" aria-label="删除工程" title="删除工程" hidden><i data-lucide="trash-2"></i></button></div>';
+      row.dataset.kind = job.kind;
       row.querySelector('strong').textContent = job.title;
       row.querySelector('.project-log').href = '/task-log?id=' + encodeURIComponent(job.id);
       const date = new Date(job.createdAt);
@@ -128,6 +130,11 @@ function updateImportMode() {
 }
 
 $('upload-instrumental').addEventListener('change', updateImportMode);
+$('upload-vocal').addEventListener('change', updateImportMode);
+function showSongName() {
+  $('song-filename').textContent = $('upload-song').files[0]?.name || '选择或拖入歌曲文件';
+}
+$('upload-song').addEventListener('change', showSongName);
 $('project-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (submitting || activeJob || submittedId) return;
@@ -182,6 +189,6 @@ $('delete-project-form').addEventListener('submit', async event => {
 });
 
 window.lucide?.createIcons();
-window.addEventListener('pageshow', event => { updateImportMode(); if (event.persisted) refreshHistory(); });
+window.addEventListener('pageshow', event => { updateImportMode(); showSongName(); if (event.persisted) refreshHistory(); });
 updateImportMode();
 refreshHistory();
