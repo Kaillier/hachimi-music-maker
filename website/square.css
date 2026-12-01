@@ -1,0 +1,32 @@
+.square-page { max-width: 1100px; }
+.standalone-square .use-score, .standalone-square .page-nav a:not([aria-current]) { display: none; }
+.square-heading, .square-filters, .score-actions, .score-info, .square-list-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.square-heading { justify-content: space-between; margin: 12px 0 28px; }
+.square-heading h1 { margin: 4px 0 8px; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.square-panel { padding: clamp(16px, 3vw, 30px); border: 1px solid var(--line); border-radius: 12px; background: white; }
+.square-filters { margin: 16px 0; }
+.square-filters label { display: grid; gap: 5px; font-size: .8125rem; color: var(--muted); }
+.square-filters label:first-child { flex: 1 1 180px; }
+.square-filters input, .square-filters select, .square-dialog input, .square-dialog select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 6px; background: white; color: var(--ink); font: inherit; }
+.square-list-head { justify-content: space-between; }
+#score-list { list-style: none; margin: 0; padding: 0; }
+.score-row { display: grid; grid-template-columns: 54px minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+.score-type { color: var(--copper); font-weight: 650; font-size: .75rem; }
+.score-row h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.score-info { margin-top: 5px; gap: 4px 12px; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.score-actions a, .score-license { color: var(--ink); text-underline-offset: 3px; }
+.score-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; }
+.square-dialog { width: 450px; }
+.square-dialog form, .square-dialog label { display: grid; gap: 6px; }
+.square-dialog form { gap: 14px; justify-content: stretch; }
+.square-dialog label { font-size: .84rem; }
+#square-notice:empty, #publish-status:empty { display: none; }
+#square-notice, #empty-scores { margin: 16px 0; }
+@media(max-width:650px) {
+ .score-row { grid-template-columns: 45px minmax(0,1fr); gap: 6px 10px; }
+ .score-actions { grid-column: 2; }
+ .square-heading { margin-bottom: 18px; }
+}
+@media(max-width:380px) {
+ .topbar .page-nav { gap: 7px; }
+}

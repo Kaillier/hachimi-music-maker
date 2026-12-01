@@ -14,6 +14,7 @@
     <nav class="page-nav" aria-label="页面">
       <a href="/generate" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>生成工程</a>
       <a href="/arrange"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>歌词编排</a>
+      <a href="/square">工程广场</a>
     </nav>
   </header>
   <main class="generation-page">
@@ -48,7 +49,8 @@
             <label class="file-picker">参考歌词（可选）<input id="upload-lyrics" name="lyrics" type="file" accept=".lrc,.txt"></label>
             <label class="lyrics-lookup"><input id="upload-online-lyrics" name="onlineLyrics" type="checkbox" checked>本地没有歌词时，允许 LDDC 联网查找</label>
           </fieldset>
-          <p id="instrumental-import-help" class="muted" hidden>生成后可试听各音轨，并为不同时间段指定主旋律。</p>
+          <p id="instrumental-import-help" class="muted" hidden>可以导入音频或 MIDI。已有 MIDI 会直接生成选轨工程。</p>
+          <p id="score-credit" class="muted"></p>
           <button id="upload-submit" class="primary" type="submit"><i data-lucide="wand-sparkles"></i>生成工程</button>
         </fieldset>
         <output id="upload-status" class="muted" role="status" aria-live="polite"></output>
@@ -88,6 +90,7 @@
     <section id="ustx-panel" role="tabpanel" aria-labelledby="ustx-tab" hidden>
       <form id="ustx-form" class="audio-tool-form">
         <label class="file-picker">USTX 工程<input id="ustx-file" name="score" type="file" accept=".ustx" required></label>
+        <p id="ustx-credit" class="muted"></p>
         <label class="file-picker">音效组<select id="ustx-sound-pack" name="soundPack"></select></label>
         <label class="file-picker">对应伴奏<select id="ustx-backing-source" name="backingSource" required><option value="">请选择伴奏</option><option value="file">上传伴奏文件</option></select></label>
         <label id="ustx-backing-picker" class="file-picker" hidden>伴奏文件<input id="ustx-backing-file" name="backing" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.wma"></label>

@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { basename, extname, resolve, sep } from 'node:path';
-import { AUDIO_EXTENSIONS, readMultipart, safeFileName } from './uploads.mjs';
+import { AUDIO_EXTENSIONS, readMultipart, readScoreCredit, safeFileName } from './uploads.mjs';
 import { runProcess } from './local-process.mjs';
 import { listProjects } from './project-store.mjs';
 import { DEFAULT_SOUND_PACK, SOUND_PACKS } from './audio-core.js';
@@ -152,6 +152,7 @@ export function createAudioTools({ projectRoot, websiteRoot, analysisBusy = () =
     accepting = true;
     try {
       const parts = await readMultipart(req);
+      const credit = readScoreCredit(parts);
       const scoreUpload = kind === 'ustx';
       const inputName = scoreUpload ? 'score' : 'song';
       const part = parts.get(inputName);
@@ -187,6 +188,7 @@ export function createAudioTools({ projectRoot, websiteRoot, analysisBusy = () =
       await mkdir(taskDir, { recursive: true });
       const input = resolve(inputDir, inputName + extension);
       await writeFile(input, part.data);
+      if (credit) await writeFile(resolve(inputDir, 'score-credit.txt'), credit, 'utf8');
       const task = { id, kind, title: basename(filename, extension), status: 'queued', createdAt: new Date().toISOString(),
         taskDir, projectDir, input, backing, soundPack, outputDir: resolve(taskDir, 'output'), resultPath: resolve(taskDir, 'result.json'), files: {} };
       if (backingPart) {

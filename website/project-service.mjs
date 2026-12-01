@@ -1,7 +1,7 @@
 import { appendFile, mkdir, open, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { basename, extname, resolve, delimiter } from 'node:path';
-import { readMultipart, AUDIO_EXTENSIONS, safeFileName } from './uploads.mjs';
+import { readMultipart, readScoreCredit, AUDIO_EXTENSIONS, safeFileName } from './uploads.mjs';
 import { PIPELINE, readProject, removeProject, listProjects, browserProject, workspaceFile } from './project-store.mjs';
 import { DEFAULT_SOUND_PACK, KEEP_ORIGINAL, SOUND_IDS } from './audio-core.js';
 import { runProcess } from './local-process.mjs';
@@ -249,12 +249,17 @@ export function createProjectService({ projectRoot: root, externalBusy = () => f
     accepting = true;
     try {
       const parts = await readMultipart(req);
+      const credit = readScoreCredit(parts);
       const song = parts.get('song');
       const filename = safeFileName(song?.filename || '', 'song.wav');
-      if (!song?.data.length || !AUDIO_EXTENSIONS.has(extname(filename).toLowerCase())) throw new Error('请选择支持的歌曲音频文件');
       const instrumentalFlag = parts.get('instrumental')?.data.toString('utf8') ?? 'false';
       if (!['true', 'false'].includes(instrumentalFlag)) throw new Error('纯音乐选项无效');
       const instrumental = instrumentalFlag === 'true';
+      const ext = extname(filename).toLowerCase();
+      const midi = instrumental && ['.mid', '.midi'].includes(ext);
+      if (!song?.data.length || (!AUDIO_EXTENSIONS.has(ext) && !midi)) throw new Error('请选择支持的歌曲文件');
+      if (midi && (song.data.length > 16 * 1024 ** 2 || song.data.toString('ascii', 0, 4) !== 'MThd'))
+        throw new Error('请选择 16 MiB 以内的有效 MIDI');
       const language = instrumental ? undefined : parts.get('language')?.data.toString('utf8') || 'zh';
       if (!instrumental && !['zh', 'en', 'ja', 'yue'].includes(language)) throw new Error('不支持的歌曲语言');
       const lyricPart = instrumental ? undefined : parts.get('lyrics');
@@ -268,6 +273,7 @@ export function createProjectService({ projectRoot: root, externalBusy = () => f
       await mkdir(resolve(projectDir, 'input'), { recursive: true });
       const input = resolve(projectDir, 'input/song' + extname(filename).toLowerCase());
       await writeFile(input, song.data);
+      if (credit) await writeFile(resolve(projectDir, 'input/score-credit.txt'), credit, 'utf8');
       const lyrics = lyricPart ? resolve(projectDir, 'input/lyrics' + lyricExtension) : undefined;
       if (lyrics) await writeFile(lyrics, lyricPart.data);
       return await accept({ id, kind: instrumental ? 'instrumental' : 'project', projectId, projectDir, input, lyrics, onlineLyrics, language, title: basename(filename, extname(filename)),

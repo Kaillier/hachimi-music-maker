@@ -73,7 +73,7 @@ function publicExport(project) {
 function publicProject(project) {
   const { id, title, duration, revision, segments } = project;
   const base = baseFor(id);
-  return { id, title, duration, revision, segments, originalUrl: base + '/original',
+  return { id, title, duration, revision, segments, midiSource: project.midiSource === true, originalUrl: base + '/original',
     tracks: project.tracks.map(track => ({ ...track, previewUrl: `${base}/tracks/${track.id}/preview` })),
     ...(project.export && { export: publicExport(project) }),
   };
@@ -101,7 +101,7 @@ export async function createInstrumentalProject(task, update, root, transcribe =
   await fileIn(directory, 'output/original.wav');
   await writeManifest(directory, {
     id: task.projectId, pipeline, title: task.title, createdAt: task.createdAt,
-    duration: result.duration, tracks, sourceSha256: sha256(await readFile(midi)),
+    duration: result.duration, tracks, midiSource: /\.midi?$/i.test(input), sourceSha256: sha256(await readFile(midi)),
     revision: 0, segments: [{ start: 0, end: result.duration }],
   });
   return { projectId: task.projectId };
@@ -148,8 +148,8 @@ function validateSegments(project, segments) {
   });
 }
 
-async function runExport({ root, directory, output, selection }) {
-  const run = await nativeInstrumentalRunner({ root, logPath: resolve(output, 'task.log'), onMessage: () => {} });
+async function runExport({ root, directory, output, selection, midiOnly }) {
+  const run = await nativeInstrumentalRunner({ root, logPath: resolve(output, 'task.log'), onMessage: () => {}, midiOnly });
   await run('assemble_instrumental.py', await fileIn(directory, 'output/multitrack.mid'), selection, output);
 }
 
@@ -206,7 +206,7 @@ export function createInstrumentalProjectService({ projectRoot: root, externalBu
         await mkdir(output, { recursive: true });
         const selection = resolve(output, 'selection.json');
         await writeFile(selection, JSON.stringify({ duration: project.duration, segments: project.segments }), 'utf8');
-        await exportRunner({ root, directory, output, selection });
+        await exportRunner({ root, directory, output, selection, midiOnly: project.midiSource === true });
         await verifyExport(output);
         if (sha256(await readFile(midi)) !== project.sourceSha256) throw new Error('导出期间源多轨 MIDI 已变化，请重新生成工程');
         project.export = { key };

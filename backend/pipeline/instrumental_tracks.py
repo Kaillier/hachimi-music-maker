@@ -137,17 +137,19 @@ def track_audio(score: mido.MidiFile, duration: float, path: Path) -> None:
     for start, end, pitch, velocity in notes:
         first = round(start * SAMPLE_RATE)
         last = min(len(audio), round(end * SAMPLE_RATE))
-        samples = np.arange(max(0, last - first), dtype=np.float32) / SAMPLE_RATE
-        frequency = 440 * 2 ** ((pitch - 69) / 12)
-        phase = samples * (tau * frequency)
-        tone = np.sin(phase)
-        for harmonic, level in ((2, .29), (3, .13)):
-            if frequency * harmonic < SAMPLE_RATE / 2:
-                tone += level * np.exp(-3 * samples) * np.sin(harmonic * phase)
-        attack = np.minimum(samples / .012, 1)
-        release = np.minimum((len(samples) / SAMPLE_RATE - samples) / .018, 1)
-        envelope = attack * release * (.55 + .45 * np.exp(-1.5 * samples))
-        audio[first:last] += tone * envelope * (velocity / 127) ** 1.3
+        for offset in range(first, last, SAMPLE_RATE * 4):
+            stop = min(last, offset + SAMPLE_RATE * 4)
+            samples = np.arange(offset - first, stop - first, dtype=np.float32) / SAMPLE_RATE
+            frequency = 440 * 2 ** ((pitch - 69) / 12)
+            phase = samples * (tau * frequency)
+            tone = np.sin(phase)
+            for harmonic, level in ((2, .29), (3, .13)):
+                if frequency * harmonic < SAMPLE_RATE / 2:
+                    tone += level * np.exp(-3 * samples) * np.sin(harmonic * phase)
+            attack = np.minimum(samples / .012, 1)
+            release = np.minimum(((last - first) / SAMPLE_RATE - samples) / .018, 1)
+            envelope = attack * release * (.55 + .45 * np.exp(-1.5 * samples))
+            audio[offset:stop] += tone * envelope * (velocity / 127) ** 1.3
 
     peak = np.max(np.abs(audio))
     if peak:
@@ -157,13 +159,18 @@ def track_audio(score: mido.MidiFile, duration: float, path: Path) -> None:
         output.writeframes((audio * 32767).astype("<i2").tobytes())
 
 
-def export_tracks(input_midi: Path, output_dir: Path, original_audio: Path | None = None) -> dict:
+def export_tracks(input_midi: Path, output_dir: Path, original_audio: Path | None = None, midi_preview: Path | None = None) -> dict:
     score = open_score(input_midi.read_bytes())
     if score.type == 2 or score.ticks_per_beat <= 0:
         raise ValueError("音轨试听需要共享时间轴的 MIDI 工程。")
 
     conductor = select_events(mido.merge_tracks(score.tracks), lambda msg: msg.type in TIMING_EVENTS)
     duration = score.length
+    if midi_preview is not None:
+        count = sum(any(note_start(msg) for msg in track) for track in score.tracks)
+        if not count or not 0 < duration <= 1200 or (count + 1) * duration > 3600:
+            raise ValueError("此 MIDI 缺少有音高的音轨，或超过本机试听容量")
+        track_audio(score, duration, midi_preview)
     if original_audio is not None:
         with wave.open(str(original_audio), "rb") as original:
             duration = original.getnframes() / original.getframerate()
@@ -202,9 +209,10 @@ def main() -> None:
     parser.add_argument("input_midi", type=Path)
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--original-audio", type=Path)
+    parser.add_argument("--midi-preview", type=Path)
     args = parser.parse_args()
     try:
-        export_tracks(args.input_midi, args.output_dir, args.original_audio)
+        export_tracks(args.input_midi, args.output_dir, args.original_audio, args.midi_preview)
     except (OSError, ValueError) as error:
         sys.exit(f"音轨导出失败：{error}")
 

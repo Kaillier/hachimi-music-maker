@@ -216,6 +216,12 @@ async function load() {
   errorMessage();
   try {
     project = await request();
+    if (project.midiSource) {
+      $('play-original').dataset.playLabel = '试听整谱 MIDI';
+      $('play-segment').dataset.playLabel = '试听本段 MIDI';
+      $('play-original').textContent = $('play-original').dataset.playLabel;
+      $('play-segment').textContent = $('play-segment').dataset.playLabel;
+    }
     segments = project.segments.map(segment => ({ ...segment }));
     savedSegments = JSON.stringify(segments);
     $('title').textContent = project.title;

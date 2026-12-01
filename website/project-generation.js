@@ -124,6 +124,14 @@ async function refreshHistory() {
 
 function updateImportMode() {
   const instrumental = $('upload-instrumental').checked;
+  const input = $('upload-song');
+  if (instrumental) input.accept = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.wma,.mid,.midi';
+  else {
+    input.accept = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.wma';
+    if (/\.midi?$/i.test(input.files[0]?.name || '')) {
+      input.value = ''; $('score-credit').textContent = ''; showSongName();
+    }
+  }
   $('vocal-import-fields').hidden = instrumental;
   $('vocal-import-fields').disabled = instrumental;
   $('instrumental-import-help').hidden = !instrumental;
@@ -133,12 +141,17 @@ $('upload-instrumental').addEventListener('change', updateImportMode);
 $('upload-vocal').addEventListener('change', updateImportMode);
 function showSongName() {
   $('song-filename').textContent = $('upload-song').files[0]?.name || '选择或拖入歌曲文件';
+  if (/\.midi?$/i.test($('upload-song').files[0]?.name || '') && !$('upload-instrumental').checked) {
+    $('upload-instrumental').checked = true;
+    updateImportMode();
+  }
 }
 $('upload-song').addEventListener('change', showSongName);
 $('project-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (submitting || activeJob || submittedId) return;
   const form = new FormData(event.currentTarget);
+  if ($('score-credit').textContent) form.set('scoreCredit', $('score-credit').textContent);
   if ($('upload-instrumental').checked) {
     form.delete('language');
     form.delete('lyrics');
@@ -192,3 +205,27 @@ window.lucide?.createIcons();
 window.addEventListener('pageshow', event => { updateImportMode(); showSongName(); if (event.persisted) refreshHistory(); });
 updateImportMode();
 refreshHistory();
+
+async function useSquareScore(id) {
+  const { getSharedFile } = await import('./square-client.mjs');
+  const { score, file } = await getSharedFile(id);
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  const credit = score.title + ' · ' + score.author + ' · ' + score.license;
+  if (score.format === 'ustx') {
+    $('audio-tools-open').click();
+    $('ustx-tab').click();
+    $('ustx-file').files = transfer.files;
+    $('ustx-credit').textContent = credit;
+    $('ustx-file').addEventListener('change', () => { $('ustx-credit').textContent = ''; }, { once: true });
+  } else {
+    $('upload-instrumental').checked = true;
+    updateImportMode();
+    $('upload-song').files = transfer.files;
+    showSongName();
+    $('score-credit').textContent = credit;
+    $('upload-song').addEventListener('change', () => { $('score-credit').textContent = ''; }, { once: true });
+  }
+}
+const squareId = new URLSearchParams(location.search).get('score');
+if (squareId) useSquareScore(squareId).catch(error => errorMessage('导入广场曲谱失败：' + error.message));

@@ -14,6 +14,9 @@ from tempfile import TemporaryDirectory
 
 import mido
 
+# Windows embedded Python omits the script's own directory from its import path.
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from instrumental_tracks import MidiTimeline, PERCUSSION_CHANNEL, TIMING_EVENTS, note_start, open_score, select_events, track_audio
 
 

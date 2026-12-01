@@ -241,6 +241,7 @@ async function submit(kind) {
     const score = $('ustx-file').files?.[0];
     if (!score) throw new Error('请选择 USTX 工程');
     form.append('score', score, score.name);
+    if ($('ustx-credit')?.textContent) form.set('scoreCredit', $('ustx-credit').textContent);
     form.append('soundPack', $('ustx-sound-pack').value);
     const source = $('ustx-backing-source').value;
     if (!source) throw new Error('请选择与 USTX 对应的伴奏');

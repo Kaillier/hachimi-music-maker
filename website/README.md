@@ -5,6 +5,19 @@
 - `/generate`（首页）：导入歌曲、查看生成记录、提取人声或使用 USTX 生成样板。
 - `/arrange`：选择已生成的工程，逐句编排、试听和导出。生成成功后自动打开 `/arrange?song=<id>`；旧的 `/?song=<id>` 链接仍有效。
 
+## 工程广场（dev）
+
+打开 `/square` 可发布、搜索和下载 MIDI（.mid、.midi）与 USTX 原文件。发布时填写作者署名、曲谱名称并选择开放许可。每个文件最大 16 MiB。点击「在工作室使用」会预填本地导入表单；MIDI 可直接生成分段选轨工程，USTX 可在样板工具中选配伴奏。通过广场导入时，署名和许可随本地输入文件保存在 `score-credit.txt`。
+
+默认广场使用本机的 `backend/runtime/square/`。多人共享时，在一台可访问的电脑上运行独立广场服务：
+
+```powershell
+$env:HACHIMI_SQUARE_HOST = '0.0.0.0'
+node website/square-server.mjs
+```
+
+其他用户可直接用浏览器访问该电脑的 4176 端口，发布和下载曲谱。要在各自的工作室中直接使用曲谱，在启动工作室前设置 `HACHIMI_SQUARE_URL` 为该服务的完整地址，例如 `http://192.168.1.10:4176`。独立服务只开放广场页面与曲谱接口；歌曲处理仍在各自电脑上完成。可用 `HACHIMI_SQUARE_PORT` 和 `HACHIMI_SQUARE_DATA` 指定共享服务的端口和持久存储目录。任何能访问共享服务的人都可发布，作者名是发布者填写的署名。
+
 ## 歌曲导入
 
 「导入歌曲」和独立人声分离共用 Windows 原生 Demucs。首次运行 `setup_demucs.bat` 配置分轨环境和 HTDemucs 权重，详细步骤见项目根目录的 README。
