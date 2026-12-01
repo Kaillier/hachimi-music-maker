@@ -44,6 +44,7 @@ function confirmDeletion(job) {
 
 function renderHistory(jobs) {
   const list = $('project-task-list');
+  $('history-count').textContent = jobs.length + ' 条记录';
   const ids = new Set(jobs.map(job => job.id));
   for (const [id, row] of rows) if (!ids.has(id)) { row.remove(); rows.delete(id); }
   let newRows = false;
@@ -116,6 +117,10 @@ async function refreshHistory() {
   if (activeJob || submittedId) timer = setTimeout(refreshHistory, 1500);
 }
 
+function showSongName() {
+  $('song-filename').textContent = $('upload-song').files[0]?.name || '选择或拖入歌曲文件';
+}
+$('upload-song').addEventListener('change', showSongName);
 $('project-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (submitting || activeJob || submittedId) return;
@@ -164,5 +169,5 @@ $('delete-project-form').addEventListener('submit', async event => {
 });
 
 window.lucide?.createIcons();
-window.addEventListener('pageshow', event => { if (event.persisted) refreshHistory(); });
+window.addEventListener('pageshow', event => { showSongName(); if (event.persisted) refreshHistory(); });
 refreshHistory();

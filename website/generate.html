@@ -3,39 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5f4">
+  <meta name="theme-color" content="#f5f4f0">
   <title>生成工程 | Hachimi</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/"><i data-lucide="audio-lines"></i> HACHIMI</a>
+    <a class="brand" href="/" aria-label="Hachimi 音乐工作室首页"><i class="studio-mark" aria-hidden="true"></i><b>Hachimi</b><small>音乐工作室</small></a>
     <nav class="page-nav" aria-label="页面">
-      <a href="/generate" aria-current="page"><i data-lucide="file-plus-2"></i>生成工程</a>
-      <a href="/arrange"><i data-lucide="list-music"></i>歌词编排</a>
+      <a href="/generate" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>生成工程</a>
+      <a href="/arrange"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>歌词编排</a>
     </nav>
   </header>
   <main class="generation-page">
     <div class="generation-heading">
-      <h1>生成歌曲工程</h1>
-      <button id="audio-tools-open" type="button"><i data-lucide="audio-waveform"></i>音频工具</button>
+      <div class="deck-title">
+        <h1>歌曲工作台</h1>
+        <p>导入一首歌，生成曲谱并开始人声编排。</p>
+      </div>
+      <div class="record-art" aria-hidden="true">
+        <div class="vinyl"><div class="vinyl-label"></div></div>
+        <div class="sleeve"><span>Hachimi</span><img src="/images/hachimi.png" alt="" width="423" height="392"></div>
+      </div>
     </div>
     <div class="generation-layout">
       <form id="project-form" class="upload-form" aria-label="导入歌曲">
         <fieldset id="import-fields">
           <legend>导入歌曲</legend>
-          <label class="file-picker">歌曲文件<input id="upload-song" name="song" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.wma" required></label>
-          <label class="file-picker">演唱语言<select id="upload-language" name="language"><option value="zh">中文</option><option value="en">英文</option><option value="ja">日文</option><option value="yue">粤语</option></select></label>
-          <label class="file-picker">参考歌词（可选）<input id="upload-lyrics" name="lyrics" type="file" accept=".lrc,.txt"></label>
-          <label class="lyrics-lookup"><input id="upload-online-lyrics" name="onlineLyrics" type="checkbox" checked>本地没有歌词时，允许 LDDC 联网查找</label>
+          <label class="song-drop">
+            <i data-lucide="file-up" aria-hidden="true"></i>
+            <strong id="song-filename">选择或拖入歌曲文件</strong>
+            <small>MP3、WAV、FLAC 等音频格式</small>
+            <input id="upload-song" aria-label="选择歌曲文件" name="song" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.wma" required></label>
+          <fieldset id="vocal-import-fields">
+            <label class="file-picker">演唱语言<select id="upload-language" name="language"><option value="zh">中文</option><option value="en">英文</option><option value="ja">日文</option><option value="yue">粤语</option></select></label>
+            <label class="file-picker">参考歌词（可选）<input id="upload-lyrics" name="lyrics" type="file" accept=".lrc,.txt"></label>
+            <label class="lyrics-lookup"><input id="upload-online-lyrics" name="onlineLyrics" type="checkbox" checked>本地没有歌词时，允许 LDDC 联网查找</label>
+          </fieldset>
           <button id="upload-submit" class="primary" type="submit"><i data-lucide="wand-sparkles"></i>生成工程</button>
         </fieldset>
         <output id="upload-status" class="muted" role="status" aria-live="polite"></output>
         <p id="upload-error" class="error" role="alert" hidden></p>
+        <button id="audio-tools-open" type="button" aria-haspopup="dialog" aria-controls="audio-tools-dialog">更多工具</button>
       </form>
       <section class="project-history" aria-labelledby="project-history-title">
-        <h2 id="project-history-title" tabindex="-1">生成记录</h2>
+        <div class="history-heading"><h2 id="project-history-title" tabindex="-1">生成记录</h2><span id="history-count"></span></div>
         <p id="history-status" class="muted" role="status">正在载入…</p>
         <p id="history-notice" class="muted" role="status"></p>
         <ul id="project-task-list" class="project-task-list"></ul>

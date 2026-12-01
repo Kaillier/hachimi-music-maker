@@ -16,9 +16,9 @@ const projects = createProjectService({
 });
 audioTools = createAudioTools({ projectRoot, websiteRoot, analysisBusy: () => projects.busy() });
 const staticFiles = new Set(['index.html', 'generate.html', 'task-log.html', 'styles.css', 'app.js', 'project-generation.js', 'task-log.js', 'audio-core.js', 'audio-tools.js',
-  'sound-packs.json', 'vendor/lucide.js', 'images/dingdongji.png', 'images/manbo.png', 'images/hachimi.png']);
+  'sound-packs.json', 'vendor/lucide.js', 'fonts/geist-latin.woff2', 'images/dingdongji.png', 'images/manbo.png', 'images/hachimi.png']);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.png': 'image/png' };
+  '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png' };
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
