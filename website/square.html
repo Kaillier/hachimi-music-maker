@@ -15,31 +15,31 @@
     <nav class="page-nav" aria-label="页面">
       <a href="/generate"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>生成工程</a>
       <a href="/arrange"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>歌词编排</a>
-      <a href="/square" aria-current="page">工程广场</a>
+      <a href="/square" aria-current="page"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>工程广场</a>
     </nav>
   </header>
   <main class="square-page">
     <div class="square-heading"><div><span class="muted" id="square-scope"></span><h1>工程广场</h1><p>分享制作好的 MIDI 和 USTX 曲谱，下载或在工作室继续编辑。</p></div>
       <button class="primary" id="publish-open" type="button" disabled>发布曲谱</button></div>
     <section class="square-panel" aria-labelledby="library-title">
-      <div class="square-list-head"><h2 id="library-title">开放曲谱</h2><button id="refresh-scores" class="subtle" type="button">刷新列表</button></div>
+      <div class="square-list-head"><h2 id="library-title">共享曲谱</h2><button id="refresh-scores" class="subtle" type="button">刷新列表</button></div>
       <div class="square-filters">
         <label>搜索曲谱<input type="search" id="score-search" placeholder="曲谱名称或作者"></label>
+        <label>音乐类型<select id="score-category"><option value="">全部类型</option></select></label>
         <label>文件格式<select id="score-format"><option value="">全部格式</option><option value="midi">MIDI</option><option value="ustx">USTX</option></select></label>
       </div>
       <p id="square-count" class="muted" role="status"></p><p id="square-notice" role="status"></p><p id="square-error" role="alert" hidden></p>
       <p id="empty-scores" class="muted" hidden></p><ul id="score-list"></ul>
     </section>
   </main>
-  <template id="score-row"><li class="score-row"><span class="score-type"></span><div><h3></h3><div class="score-info"><span class="score-author"></span><a class="score-license" target="_blank" rel="noopener"></a><time></time></div></div><div class="score-actions"><a class="use-score">在工作室使用</a><a class="download-score" download>下载原文件</a></div></li></template>
+  <template id="score-row"><li class="score-row"><span class="score-type"></span><div><h3></h3><div class="score-info"><span class="score-author"></span><span class="score-category"></span><time></time></div></div><div class="score-actions"><a class="use-score">在工作室使用</a><a class="download-score" download>下载原文件</a></div></li></template>
   <dialog class="square-dialog" id="publish-dialog" aria-labelledby="publish-title">
     <form id="publish-form">
       <h2 id="publish-title">发布曲谱</h2>
       <label>曲谱文件（最多 16 MiB）<input type="file" accept=".mid,.midi,.ustx" name="score" required></label>
       <label>曲谱名称<input type="text" name="title" maxlength="120" required></label>
       <label>作者署名<input type="text" name="author" maxlength="80" required></label>
-      <label>开放许可<select name="license" id="publish-license" required></select></label>
-      <p class="muted">请仅发布你有权按所选许可分享的曲谱。其他用户可以下载原文件。</p>
+      <label>音乐类型<select name="category" id="publish-category" required></select></label>
       <output id="publish-status" role="status"></output>
       <div class="dialog-actions"><button type="button" id="publish-close">取消</button><button class="primary" id="publish-submit">发布</button></div>
     </form>

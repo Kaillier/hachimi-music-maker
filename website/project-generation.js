@@ -211,7 +211,7 @@ async function useSquareScore(id) {
   const { score, file } = await getSharedFile(id);
   const transfer = new DataTransfer();
   transfer.items.add(file);
-  const credit = score.title + ' · ' + score.author + ' · ' + score.license;
+  const credit = score.title + ' · ' + score.author;
   if (score.format === 'ustx') {
     $('audio-tools-open').click();
     $('ustx-tab').click();

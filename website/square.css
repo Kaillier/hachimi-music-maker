@@ -14,7 +14,7 @@
 .score-type { color: var(--copper); font-weight: 650; font-size: .75rem; }
 .score-row h3 { font-size: 1rem; overflow-wrap: anywhere; }
 .score-info { margin-top: 5px; gap: 4px 12px; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
-.score-actions a, .score-license { color: var(--ink); text-underline-offset: 3px; }
+.score-actions a { color: var(--ink); text-underline-offset: 3px; }
 .score-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; }
 .square-dialog { width: 450px; }
 .square-dialog form, .square-dialog label { display: grid; gap: 6px; }

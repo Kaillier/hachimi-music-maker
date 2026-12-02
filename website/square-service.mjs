@@ -5,10 +5,16 @@ import { readMultipart, safeFileName } from './uploads.mjs';
 import { sendFile } from './file-response.mjs';
 
 const MAX_FILE = 16 * 1024 * 1024;
-const licenses = ['CC BY 4.0', 'CC BY-SA 4.0', 'CC0 1.0'];
+const categories = ['纯音乐', '有人声'];
 const uuid = '[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}';
 const itemPath = new RegExp('^/api/square/scores/(' + uuid + ')(/file)?$');
 const validId = new RegExp('^' + uuid + '$');
+
+async function readScoreMeta(dir) {
+  const { id, title, author, category, format, bytes, createdAt } =
+    JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'));
+  return { id, title, author, category: categories.includes(category) ? category : null, format, bytes, createdAt };
+}
 
 function json(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -67,14 +73,14 @@ export function createSquareService({ storage, remoteUrl = '', shared = false })
     }
     try {
       if (pathname === '/api/square/config' && req.method === 'GET') {
-        json(res, 200, { api, shared: shared || Boolean(remote), studio: !shared, licenses });
+        json(res, 200, { api, shared: shared || Boolean(remote), studio: !shared, categories });
       } else if (remote) {
         json(res, 404, { error: '此工作室已连接共享广场' });
       } else if (pathname === '/api/square/scores' && req.method === 'GET') {
         await mkdir(storage, { recursive: true });
         const dirs = await readdir(storage, { withFileTypes: true });
         const scores = await Promise.all(dirs.filter(d => d.isDirectory() && validId.test(d.name))
-          .map(d => readFile(join(storage, d.name, 'meta.json'), 'utf8').then(JSON.parse)));
+          .map(d => readScoreMeta(join(storage, d.name))));
         scores.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
         json(res, 200, { scores });
       } else if (pathname === '/api/square/scores' && req.method === 'POST') {
@@ -82,12 +88,12 @@ export function createSquareService({ storage, remoteUrl = '', shared = false })
         const parts = await readMultipart(req, MAX_FILE + 65536);
         const title = textField(parts, 'title', 120, '曲谱名称');
         const author = textField(parts, 'author', 80, '作者署名');
-        const license = textField(parts, 'license', 32, '开放许可');
-        if (!licenses.includes(license)) throw new Error('请选择支持的开放许可');
+        const category = textField(parts, 'category', 16, '音乐类型');
+        if (!categories.includes(category)) throw new Error('音乐类型请选择纯音乐或有人声');
         const file = parts.get('score');
         const format = scoreFormat(file);
         const id = randomUUID();
-        const meta = { id, title, author, license, format, bytes: file.data.length, createdAt: new Date().toISOString() };
+        const meta = { id, title, author, category, format, bytes: file.data.length, createdAt: new Date().toISOString() };
         await mkdir(storage, { recursive: true });
         const stage = join(storage, '.upload-' + id);
         await mkdir(stage);
@@ -101,7 +107,7 @@ export function createSquareService({ storage, remoteUrl = '', shared = false })
         const match = itemPath.exec(pathname);
         if (!match || !['GET', 'HEAD'].includes(req.method)) { json(res, 404, { error: '没有这个广场资源' }); return true; }
         const dir = join(storage, match[1]);
-        const meta = JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'));
+        const meta = await readScoreMeta(dir);
         if (!match[2]) { json(res, 200, meta); return true; }
         const ext = meta.format === 'midi' ? '.mid' : '.ustx';
         await sendFile(req, res, join(dir, 'score' + ext), safeFileName(meta.title, 'score').toWellFormed() + ext);
