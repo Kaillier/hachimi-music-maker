@@ -171,3 +171,22 @@ $('delete-project-form').addEventListener('submit', async event => {
 window.lucide?.createIcons();
 window.addEventListener('pageshow', event => { showSongName(); if (event.persisted) refreshHistory(); });
 refreshHistory();
+
+async function useSquareScore(id) {
+  const { getSharedFile } = await import('./square-client.mjs');
+  const { score, file } = await getSharedFile(id);
+  const credit = score.title + ' · ' + score.author;
+  if (score.format !== 'ustx') {
+    errorMessage('主分支仅支持直接导入 USTX 曲谱；MIDI 文件请先在工程广场下载原文件，或在 dev 分支的工作室中使用。');
+    return;
+  }
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  $('audio-tools-open').click();
+  $('ustx-tab').click();
+  $('ustx-file').files = transfer.files;
+  $('ustx-credit').textContent = credit;
+  $('ustx-file').addEventListener('change', () => { $('ustx-credit').textContent = ''; }, { once: true });
+}
+const squareId = new URLSearchParams(location.search).get('score');
+if (squareId) useSquareScore(squareId).catch(error => errorMessage('导入广场曲谱失败：' + error.message));

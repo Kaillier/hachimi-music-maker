@@ -6,6 +6,13 @@ export function safeFileName(value, fallback) {
   return name || fallback;
 }
 
+export function readScoreCredit(parts) {
+  const field = parts.get('scoreCredit');
+  if (!field) return '';
+  if (field.filename || field.data.length > 2048) throw new Error('无效的曲谱署名');
+  return field.data.toString('utf8').trim();
+}
+
 export async function readMultipart(req, limit = 512 * 1024 * 1024) {
   const contentType = req.headers['content-type'] || '';
   if (!contentType.toLowerCase().startsWith('multipart/form-data;')) throw new Error('请选择文件后提交');
@@ -13,7 +20,7 @@ export async function readMultipart(req, limit = 512 * 1024 * 1024) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limit) throw new Error('上传文件总大小不能超过 512 MB');
+    if (size > limit) throw new Error('上传文件总大小超过 ' + Math.floor(limit / 1024 ** 2) + ' MiB');
     chunks.push(chunk);
   }
   let data;
