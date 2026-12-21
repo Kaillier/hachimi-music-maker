@@ -35,6 +35,5 @@ Do not restore the former custom GAME/ROSVOT/FCPE analysis, LDDC timing grouping
 - `website/`: local UI, project/job services, native render API and tests.
 - `projects/v2m-*/project.json`: only ready manifests with `pipeline: vocal2midi-ustx-v1` appear in the website catalog.
 - `backend/runtime/web-server/v2m-jobs/`: persistent generation/render history and logs; `audio-tools/`: separation/manual USTX tasks.
-- `legacy-archive/`: source/document snapshot and cleanup manifest, never runtime dependencies.
 
 Run `node --test website/tests/*.test.mjs` and `Vocal2Midi/python/python.exe -X utf8 -m unittest discover -s backend/pipeline -p "test_*.py"` after relevant changes. Build the native worker after C# edits. Real local checks are `website/scripts/smoke-local.mjs` (creates a project) and `verify-local.mjs` (checks all rendering endpoints).
