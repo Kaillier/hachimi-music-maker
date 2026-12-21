@@ -87,8 +87,6 @@ site/
 
 # Local model settings and working materials
 /website/.openai/
-/legacy-archive/cleanup-manifest.json
-/legacy-archive/cleanup-legacy.ps1
 /config.json
 /哈基米pv素材/
 /片段筛选/
